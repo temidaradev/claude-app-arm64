@@ -76,7 +76,31 @@ async function insideRoot(rootFd, p) {
   return real === root || real.startsWith(root.endsWith("/") ? root : root + "/");
 }
 
+// This app.asar is the Windows bundle, so a few Windows calls run on every
+// platform and assume the binding has them (`native?.readRegistryValues(...)`
+// with no further check). These answer the way an empty registry or an idle
+// system would; everything else stays undefined so its feature switches off.
+const ERROR_FILE_NOT_FOUND = 2;
+const windowsAnswers = {
+  readRegistryValues: () => [],
+  registryKeyReadError: () => ERROR_FILE_NOT_FOUND,
+  enumRegistryValues: () => [],
+  enumRegistrySubkeys: () => [],
+  getWindowsElevationType: () => null,
+  hasDialogToFocus: () => false,
+  isActiveWindowUnderDialog: () => false,
+  focusDialogOverActiveWindow: () => false,
+  closeDialogOverActiveWindow: () => false,
+  flashDialogOverActiveWindow: () => {},
+  readProcessFootprints: async (pids) => pids.map(() => null),
+  readThreadWaits: async (pids) => pids.map(() => null),
+  readMainThreadStack: async () => null,
+  subscribeNetworkCost: () => () => {},
+};
+
 module.exports = {
+  ...windowsAnswers,
+
   async openRootDir(dir) {
     return openFd(dir, C.O_RDONLY | C.O_DIRECTORY);
   },
