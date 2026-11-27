@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=Claude
+GenericName=AI Assistant
+Comment=Claude Desktop (unofficial Linux build)
+Exec=@EXEC@ %U
+Icon=@ICON@
+Type=Application
+Terminal=false
+Categories=Office;Utility;Chat;
+MimeType=x-scheme-handler/claude;
+StartupWMClass=Claude
+Keywords=claude;anthropic;ai;assistant;
