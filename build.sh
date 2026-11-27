@@ -93,6 +93,11 @@ native="$WORK/app/node_modules/@ant/claude-native"
 [ -d "$native" ] || { echo "@ant/claude-native moved; this script needs updating" >&2; exit 1; }
 rm -f "$native"/*.node
 cp "$HERE/stub/claude-native/index.js" "$native/index.js"
+# Entry point: Linux shims first, then the app's own launcher.
+main="$(node -p 'require(process.argv[1]).main' "$WORK/app/package.json")"
+[ "$main" = ".vite/build/launcher.js" ] || { echo "app entry point is now $main; this script needs updating" >&2; exit 1; }
+cp "$HERE/stub/linux-shim.js" "$WORK/app/.vite/build/linux-shim.js"
+node -e 'const f=process.argv[1],fs=require("fs"),p=JSON.parse(fs.readFileSync(f));p.main=".vite/build/linux-shim.js";fs.writeFileSync(f,JSON.stringify(p,null,2))' "$WORK/app/package.json"
 # Windows prebuilds only; the app treats node-pty as optional.
 rm -rf "$WORK/app/node_modules/node-pty/prebuilds"/win32-*
 
